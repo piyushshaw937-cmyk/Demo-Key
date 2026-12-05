@@ -532,6 +532,91 @@
         .timer.warn .timer-fill { background: linear-gradient(90deg, #ffc857, #ff9f43); }
         .timer.danger .t-seg b { color: var(--error); text-shadow: 0 0 16px rgba(255,93,115,0.5); }
         .timer.danger .timer-fill { background: linear-gradient(90deg, #ff5d73, #ff8a9a); }
+
+        /* =============================================================
+           ACCESS DENIED / BYPASS screen - naya design (colors wahi, red)
+           ============================================================= */
+        .error-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(160deg, #2c1334 0%, #26112d 45%, #1d0c24 100%);
+            border: 1px solid #5a2347;
+            border-radius: 28px;
+            padding: 34px 22px 26px;
+            box-shadow: 0 14px 44px rgba(0, 0, 0, 0.55), 0 0 34px rgba(255, 93, 115, 0.14), inset 0 0 28px rgba(255, 93, 115, 0.05);
+        }
+        .error-card > * { position: relative; z-index: 1; }
+        .error-card::before, .error-card::after {
+            content: ""; position: absolute; top: -20%; width: 1px; height: 140%;
+            background: linear-gradient(transparent, rgba(255, 93, 115, 0.7), transparent);
+            pointer-events: none; z-index: 0;
+        }
+        .error-card::before { left: 12%; transform: rotate(28deg); animation: denyLineA 6s ease-in-out infinite; }
+        .error-card::after  { right: 14%; transform: rotate(28deg); animation: denyLineB 7s ease-in-out infinite; }
+        @keyframes denyLineA { 0%,100% { transform: translateX(0) rotate(28deg); opacity: 0.3; } 50% { transform: translateX(28px) rotate(28deg); opacity: 0.95; } }
+        @keyframes denyLineB { 0%,100% { transform: translateX(0) rotate(28deg); opacity: 0.95; } 50% { transform: translateX(-28px) rotate(28deg); opacity: 0.3; } }
+        @keyframes denyScan  { 0%,100% { opacity: 0.25; } 50% { opacity: 1; } }
+        @keyframes denyHalo  { 0%,100% { opacity: 0.3; transform: scale(0.96); } 50% { opacity: 1; transform: scale(1.04); } }
+
+        .deny-hero { position: relative; width: 132px; height: 132px; margin: 0 auto 22px; display: flex; align-items: center; justify-content: center; }
+        .deny-hero::before {
+            content: ""; position: absolute; top: 50%; left: -200%; width: 500%; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 93, 115, 0.6), transparent);
+            animation: denyScan 3s ease-in-out infinite; pointer-events: none;
+        }
+        .deny-ring  { position: absolute; inset: 0; border-radius: 50%; border: 3px solid transparent; border-top-color: var(--error); border-left-color: #ff8a9a; animation: spin 3.6s linear infinite; }
+        .deny-ring2 { position: absolute; inset: 14px; border-radius: 50%; border: 1px dashed rgba(255, 93, 115, 0.6); animation: spinRev 12s linear infinite; }
+        .deny-ring3 { position: absolute; inset: -12px; border-radius: 50%; border: 1px solid rgba(255, 93, 115, 0.25); }
+        .deny-halo  { position: absolute; inset: 6px; border-radius: 50%; box-shadow: 0 0 38px 6px rgba(255, 93, 115, 0.55); animation: denyHalo 2.4s ease-in-out infinite; }
+        .deny-pulse { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--error); opacity: 0; animation: ring 2.4s ease-out infinite; }
+        .deny-pulse.p2 { animation-delay: 1.2s; }
+        .deny-logo {
+            position: relative; z-index: 3; width: 84px; height: 84px; border-radius: 50%; overflow: hidden;
+            border: 3px solid transparent;
+            background: linear-gradient(#26112d, #26112d) padding-box, linear-gradient(135deg, #ff5d73, #ff8a9a) border-box;
+            animation: floaty 4s ease-in-out infinite;
+        }
+        .deny-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .deny-badge {
+            position: absolute; z-index: 4; right: 8px; bottom: 8px; width: 30px; height: 30px; border-radius: 50%;
+            background: var(--error); color: #fff; font-weight: 800; font-size: 18px; border: 2px solid #26112d;
+            display: flex; align-items: center; justify-content: center; animation: pop 2.2s ease-in-out infinite;
+        }
+
+        .alert-tag {
+            display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius: 999px;
+            border: 1px solid #5a2347; background: rgba(255, 93, 115, 0.08); color: #ffb3bd; margin-bottom: 16px;
+        }
+        .alert-tag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--error); box-shadow: 0 0 8px var(--error); animation: blink 1.6s ease-in-out infinite; }
+        .error-title { color: #ffffff; font-size: 30px; letter-spacing: 1px; text-shadow: 0 0 22px rgba(255, 93, 115, 0.25); }
+        .error-title span { color: var(--error); }
+        .btn-red { background: linear-gradient(90deg, #ff5d73, #ff8a9a); color: #ffffff; box-shadow: 0 10px 30px rgba(255, 93, 115, 0.35); }
+
+        /* =============================================================
+           LAG FIX - look same rakha, sirf kaam halka kiya (kuch hataya nahi)
+           ============================================================= */
+        /* 1) Orbs: bhari blur filter ki jagah soft gradient (dikhta lagbhag same) */
+        .orb { filter: none; }
+        .orb.o1 { background: none; --oc: rgba(155,127,232,0.38); }
+        .orb.o2 { background: none; --oc: rgba(34,211,238,0.28); }
+        .orb.o3 { background: none; --oc: rgba(155,127,232,0.22); }
+        .orb::before { content: ""; position: absolute; inset: -35%; border-radius: 50%; background: radial-gradient(circle, var(--oc) 0%, transparent 68%); }
+
+        /* 2) Fixed background attachment (scroll pe lag karta hai) -> fixed layer */
+        body { background: none; background-attachment: scroll; }
+        body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(circle at 50% 0%, #1d1448 0%, var(--bg-2) 40%, var(--bg) 100%); }
+
+        /* 3) Logo glow: box-shadow animate karne ki jagah halka opacity layer */
+        @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+        @keyframes floatyGlow { 0%,100% { opacity: 0; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-6px); } }
+        .hero::after { content: ""; position: absolute; width: 100px; height: 100px; border-radius: 50%; box-shadow: 0 0 46px rgba(34,211,238,0.5); opacity: 0; animation: floatyGlow 4s ease-in-out infinite; pointer-events: none; }
+
+        /* 4) Card ki tirchi line: 'right' (layout) ki jagah transform */
+        .card::after { right: -10%; animation: lineSweep2 7s ease-in-out infinite; }
+        @keyframes lineSweep2 { 0% { transform: translateX(0) rotate(-12deg); opacity: 0; } 15%,80% { opacity: 0.5; } 100% { transform: translateX(-400px) rotate(-12deg); opacity: 0; } }
+
+        /* 5) Chalne wali cheezein apni GPU layer pe */
+        .hero-arc, .hero-arc2, .key-icon, .deny-ring, .deny-ring2, .deny-logo { will-change: transform; }
     </style>
 </head>
 <body>
@@ -623,9 +708,18 @@
 
     <div id="bypassContainer">
         <div class="error-card">
-            <div class="alert-icon">!</div>
+            <div class="deny-hero">
+                <div class="deny-ring3"></div>
+                <div class="deny-pulse"></div>
+                <div class="deny-pulse p2"></div>
+                <div class="deny-halo"></div>
+                <div class="deny-ring"></div>
+                <div class="deny-ring2"></div>
+                <div class="deny-logo"><img src="./assets/logo.png" alt="ALPHA" onerror="this.style.display='none'"></div>
+                <div class="deny-badge">!</div>
+            </div>
             <div class="alert-tag">SECURITY ALERT</div>
-            <div class="error-title">ACCESS DENIED</div>
+            <div class="error-title">ACCESS <span>DENIED</span></div>
             <p class="error-text">Direct access to the key generation system is restricted. Please complete the required steps using the official access route.</p>
             <div class="tiles">
                 <div class="tile"><small>&#128274; PROTECTED</small><b>DEVICE VERIFICATION</b></div>
@@ -662,8 +756,7 @@
         const tag = box.querySelector('.alert-tag');
         const title = box.querySelector('.error-title');
         const text = box.querySelector('.error-text');
-        if (tag) tag.innerText = "BYPASS DETECTED";
-        if (title) title.innerText = "BYPASS DETECTED";
+        if (title) title.innerHTML = 'BYPASS <span>DETECTED</span>';
         if (text) text.innerText = "You completed the shortener too quickly. Please go back and complete all the steps properly to get your key.";
         document.getElementById('finalKey').innerText = "BYPASS DETECTED";
     }
