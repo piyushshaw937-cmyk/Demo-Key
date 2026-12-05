@@ -673,7 +673,7 @@
         const source = urlParams.get('source');
         const referrer = document.referrer;
         
-        if (source === "official" || referrer.includes("earnlinks.io") || referrer.includes("lootdest.org") || referrer.includes("vplink") || referrer.includes("steps.html")) {
+        if (referrer.includes("earnlinks.io") || referrer.includes("lootdest.org") || referrer.includes("vplink") || referrer.includes("steps.html")) {
             if (isBypassDetected()) {
                 showBypassDetected();
                 return;
