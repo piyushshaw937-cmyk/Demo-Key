@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Key Generated | Alpha Lag</title>
+    <style>
+        :root {
+            --bg: #0e0a22;
+            --bg-2: #160f33;
+            --card: #1c1840;
+            --card-border: #2f2a62;
+            --text: #ffffff;
+            --muted: #9b98bd;
+            --cyan: #22d3ee;
+            --purple: #9b7fe8;
+            --accent: #22d3ee;
+            --error: #ff5d73;
+            --grad: linear-gradient(90deg, #9b7fe8 0%, #22d3ee 100%);
+        }
+
+        * { -webkit-tap-highlight-color: transparent; }
+        html { background: var(--bg); }
+
+        body {
+            background: radial-gradient(circle at 50% 0%, #1d1448 0%, var(--bg-2) 40%, var(--bg) 100%);
+            background-attachment: fixed;
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* Halka grid background */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(155,127,232,0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(155,127,232,0.05) 1px, transparent 1px);
+            background-size: 42px 42px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Chhoti glowing dots */
+        .spark { position: fixed; width: 4px; height: 4px; border-radius: 50%; pointer-events: none; z-index: 0; }
+        .spark.a { top: 22%; left: 8%;  background: var(--purple); box-shadow: 0 0 10px var(--purple); }
+        .spark.b { top: 38%; right: 7%; background: var(--cyan);   box-shadow: 0 0 10px var(--cyan); }
+        .spark.c { top: 68%; left: 5%;  background: var(--cyan);   box-shadow: 0 0 10px var(--cyan); }
+        .spark.d { top: 84%; right: 12%; background: var(--purple); box-shadow: 0 0 10px var(--purple); }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            margin-top: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* --- UI Visibility Controls --- */
+        #mainContainer { display: none; }
+        #bypassContainer { display: none; }
+
+        /* --- Top bar --- */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 26px;
+            text-align: left;
+        }
+        .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .brand-logo {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--card-border);
+            background: var(--card);
+            flex-shrink: 0;
+        }
+        .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .brand-name { font-weight: 800; letter-spacing: 2px; font-size: 14px; white-space: nowrap; }
+        .brand-sub { font-size: 8px; letter-spacing: 1.5px; color: var(--muted); margin-top: 3px; font-weight: 700; white-space: nowrap; }
+        .status-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--card-border);
+            background: rgba(28,24,64,0.7);
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+        .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); flex-shrink: 0; }
+
+        /* --- BYPASS (SECURITY ALERT) CARD --- */
+        .error-card {
+            background: #26112d;
+            border: 1px solid #5a2347;
+            border-radius: 28px;
+            padding: 36px 24px 28px;
+            box-shadow: 0 10px 40px rgba(255, 93, 115, 0.12);
+        }
+        .alert-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            border: 2px solid var(--error);
+            color: var(--error);
+            font-size: 32px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 24px rgba(255, 93, 115, 0.3);
+        }
+        .alert-tag { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 3px; margin-bottom: 10px; }
+        .error-title { color: var(--error); font-size: 26px; font-weight: 800; margin-bottom: 14px; letter-spacing: 1px; }
+        .error-text { color: #a89bb5; font-size: 14px; line-height: 1.6; margin: 0 0 22px; }
+        .error-card .tile { background: rgba(255,93,115,0.07); border-color: #5a2347; }
+        .error-card .tile b { color: var(--error); }
+
+        /* --- Logo with ring --- */
+        .hero {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 14px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 1px solid rgba(155,127,232,0.28);
+        }
+        .hero-arc {
+            position: absolute;
+            inset: 6px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top-color: var(--cyan);
+            border-right-color: var(--purple);
+            animation: spin 6s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @media (prefers-reduced-motion: reduce) { .hero-arc { animation: none; } }
+
+        .key-icon {
+            background: linear-gradient(var(--bg-2), var(--bg-2)) padding-box, linear-gradient(135deg, #9b7fe8, #22d3ee) border-box;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            border: 3px solid transparent;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(155, 127, 232, 0.35);
+            position: relative;
+            z-index: 10;
+        }
+        .key-icon img { width: 100%; height: 100%; object-fit: cover; }
+
+        @media (min-width: 768px) {
+            .container { max-width: 450px; }
+        }
+
+        h1 {
+            font-size: 30px;
+            font-weight: 800;
+            margin: 0 0 8px;
+            background: linear-gradient(90deg, #ffffff 0%, #22d3ee 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+        }
+        .subtitle { color: var(--muted); font-size: 14px; margin-bottom: 30px; }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 28px;
+            padding: 32px 22px 24px;
+            text-align: center;
+            box-shadow: 0 15px 50px rgba(8, 4, 30, 0.7);
+            position: relative;
+            overflow: hidden;
+        }
+        .card > * { position: relative; z-index: 1; }
+        /* Tirchi glowing line */
+        .card::after {
+            content: "";
+            position: absolute;
+            top: -10%;
+            right: 16%;
+            width: 1px;
+            height: 130%;
+            background: linear-gradient(transparent, var(--cyan), transparent);
+            transform: rotate(-12deg);
+            opacity: 0.45;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 16px;
+            border-radius: 999px;
+            border: 1px solid var(--card-border);
+            background: rgba(155,127,232,0.1);
+            color: var(--cyan);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            margin-bottom: 16px;
+        }
+
+        h2 { font-size: 22px; margin: 0 0 12px; color: var(--cyan); font-weight: 700; }
+        .card-p { color: var(--muted); font-size: 14px; line-height: 1.6; margin: 0 0 22px; }
+
+        .ip-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 18px;
+            border-radius: 999px;
+            border: 1px solid var(--card-border);
+            background: rgba(18,14,46,0.8);
+            font-size: 12px;
+            letter-spacing: 2px;
+            color: var(--muted);
+            font-weight: 700;
+            margin-bottom: 20px;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        .ip-pill b { font-family: 'Courier New', monospace; color: #ffffff; letter-spacing: 2px; font-size: 13px; }
+
+        .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+        .tile {
+            background: rgba(18,14,46,0.8);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 14px 14px;
+            text-align: left;
+        }
+        .tile small { display: block; font-size: 10px; letter-spacing: 2px; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
+        .tile b { font-family: 'Courier New', monospace; font-size: 12px; color: var(--cyan); letter-spacing: 1px; }
+
+        .divider { height: 1px; background: linear-gradient(90deg, transparent, var(--card-border), transparent); margin-bottom: 14px; }
+        .expires { font-family: 'Courier New', monospace; font-size: 12px; letter-spacing: 1px; color: var(--cyan); margin-bottom: 14px; }
+
+        .key-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            letter-spacing: 2px;
+            font-weight: 700;
+            color: var(--muted);
+            margin-bottom: 8px;
+            padding: 0 4px;
+        }
+        .key-label span:last-child { color: var(--cyan); }
+
+        .key-box {
+            background: #120e2e;
+            padding: 30px 14px;
+            border-radius: 18px;
+            border: 1px dashed var(--cyan);
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 24px rgba(34,211,238,0.06);
+        }
+
+        #finalKey {
+            color: var(--cyan);
+            font-family: 'Courier New', monospace;
+            font-size: clamp(15px, 4.8vw, 19px);
+            font-weight: bold;
+            letter-spacing: 1px;
+            overflow-wrap: anywhere;
+        }
+
+        /* --- Gradient button --- */
+        .btn {
+            width: 100%;
+            padding: 18px;
+            background: var(--grad);
+            color: #0e0a22;
+            border: none;
+            border-radius: 18px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 24px rgba(34, 211, 238, 0.18);
+        }
+
+        .btn:hover {
+            transform: scale(1.03);
+            filter: brightness(1.08);
+            box-shadow: 0 10px 28px rgba(34, 211, 238, 0.35);
+        }
+
+        .btn-red { background: var(--error); color: white; margin-top: 0; box-shadow: 0 8px 24px rgba(255, 93, 115, 0.2); }
+
+        /* --- Social buttons (Telegram / YouTube) --- */
+        .social { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+        .btn-social {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-sizing: border-box;
+            width: 100%;
+            padding: 18px;
+            border-radius: 18px;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .btn-social svg { width: 26px; height: 26px; flex-shrink: 0; fill: #ffffff; }
+        .btn-social:hover { transform: scale(1.03); filter: brightness(1.15); }
+        .btn-telegram {
+            background: linear-gradient(135deg, rgba(155,127,232,0.45), rgba(155,127,232,0.22));
+            border: 1px solid rgba(155,127,232,0.55);
+            box-shadow: 0 8px 24px rgba(155,127,232,0.15);
+        }
+        .btn-youtube {
+            background: linear-gradient(135deg, rgba(34,211,238,0.32), rgba(34,211,238,0.14));
+            border: 1px solid rgba(34,211,238,0.5);
+            box-shadow: 0 8px 24px rgba(34,211,238,0.12);
+        }
+
+        .card-foot { margin-top: 20px; font-size: 10px; letter-spacing: 2px; color: var(--muted); font-weight: 700; }
+
+        .footer {
+            margin-top: 60px;
+            color: #4a4580;
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        /* --- Music toggle --- */
+        .music-btn {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 1px solid var(--card-border);
+            background: rgba(28,24,64,0.9);
+            color: var(--cyan);
+            font-size: 22px;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 6px 20px rgba(8,4,30,0.6);
+        }
+        .music-btn.off { color: var(--muted); }
+
+        /* ===================== ANIMATIONS ===================== */
+        @keyframes fadeUp   { from { opacity: 0; transform: translateY(22px) scale(0.98); } to { opacity: 1; transform: none; } }
+        @keyframes spinRev  { to { transform: rotate(-360deg); } }
+        @keyframes gridmove { to { transform: translate(42px, 42px); } }
+        @keyframes drift1   { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(60px, 80px) scale(1.2); } }
+        @keyframes drift2   { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-70px, -60px) scale(1.15); } }
+        @keyframes drift3   { 0%,100% { transform: translate(0,0) scale(1); } 33% { transform: translate(50px,-50px) scale(1.1); } 66% { transform: translate(-40px, 40px) scale(0.95); } }
+        @keyframes twinkle  { 0%,100% { opacity: 0.25; transform: scale(1); } 50% { opacity: 1; transform: scale(2); } }
+        @keyframes rise     { 0% { transform: translate(0,0); opacity: 0; } 10% { opacity: 0.9; } 90% { opacity: 0.6; } 100% { transform: translate(var(--sx), -110vh); opacity: 0; } }
+        @keyframes shine    { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+        @keyframes floaty   { 0%,100% { transform: translateY(0); box-shadow: 0 0 30px rgba(155,127,232,0.35); } 50% { transform: translateY(-6px); box-shadow: 0 0 46px rgba(34,211,238,0.5); } }
+        @keyframes dotpulse { 0%,100% { box-shadow: 0 0 0 0 rgba(34,211,238,0.6); } 50% { box-shadow: 0 0 0 6px rgba(34,211,238,0); } }
+        @keyframes sweep    { 0% { transform: translateX(-160%) skewX(-20deg); } 55%,100% { transform: translateX(420%) skewX(-20deg); } }
+        @keyframes glowpulse{ 0%,100% { box-shadow: 0 8px 24px rgba(34,211,238,0.18); } 50% { box-shadow: 0 8px 38px rgba(155,127,232,0.55); } }
+        @keyframes boxpulse { 0%,100% { box-shadow: inset 0 0 24px rgba(34,211,238,0.06), 0 0 0 rgba(34,211,238,0); } 50% { box-shadow: inset 0 0 30px rgba(34,211,238,0.12), 0 0 22px rgba(34,211,238,0.22); } }
+        @keyframes reveal   { 0% { box-shadow: 0 0 0 0 rgba(34,211,238,0.7); border-color: #ffffff; } 50% { box-shadow: 0 0 46px 6px rgba(34,211,238,0.55); } 100% { box-shadow: 0 0 0 0 rgba(34,211,238,0); } }
+        @keyframes keyin    { from { opacity: 0; letter-spacing: 3px; filter: blur(6px); } to { opacity: 1; letter-spacing: 1px; filter: blur(0); } }
+        @keyframes lineSweep{ 0% { right: -10%; opacity: 0; } 15%,80% { opacity: 0.5; } 100% { right: 95%; opacity: 0; } }
+        @keyframes ripple   { to { transform: scale(1); opacity: 0; } }
+        @keyframes burst    { from { transform: translate(-50%,-50%) scale(1) rotate(0); opacity: 1; } to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.3) rotate(360deg); opacity: 0; } }
+        @keyframes pop      { 0% { transform: scale(1); } 35% { transform: scale(1.08); } 70% { transform: scale(0.97); } 100% { transform: scale(1); } }
+        @keyframes planefly { 0% { transform: translate(0,0) rotate(0) scale(1); opacity: 1; } 40% { transform: translate(46px,-34px) rotate(18deg) scale(1.25); opacity: 1; } 41% { transform: translate(-46px,34px) scale(0.6); opacity: 0; } 100% { transform: translate(0,0) scale(1); opacity: 1; } }
+        @keyframes playpop  { 0% { transform: scale(1); } 30% { transform: scale(1.5) rotate(-8deg); } 60% { transform: scale(0.9) rotate(6deg); } 100% { transform: scale(1); } }
+        @keyframes planeidle{ 0%,100% { transform: translate(0,0); } 50% { transform: translate(3px,-3px) rotate(6deg); } }
+        @keyframes ytidle   { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+        @keyframes ring     { from { transform: scale(1); opacity: 0.6; } to { transform: scale(1.8); opacity: 0; } }
+        @keyframes shake    { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-10px); } 40% { transform: translateX(9px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(4px); } }
+        @keyframes alertpulse { 0% { box-shadow: 0 0 0 0 rgba(255,93,115,0.55); } 100% { box-shadow: 0 0 0 20px rgba(255,93,115,0); } }
+
+        /* --- Background --- */
+        body::before { inset: -42px; animation: gridmove 8s linear infinite; will-change: transform; }
+        .orb { position: fixed; border-radius: 50%; filter: blur(55px); pointer-events: none; z-index: 0; will-change: transform; }
+        .orb.o1 { width: 260px; height: 260px; top: -60px;  left: -90px;  background: rgba(155,127,232,0.38); animation: drift1 14s ease-in-out infinite; }
+        .orb.o2 { width: 230px; height: 230px; bottom: -70px; right: -80px; background: rgba(34,211,238,0.28); animation: drift2 16s ease-in-out infinite; }
+        .orb.o3 { width: 180px; height: 180px; top: 45%; left: 55%; background: rgba(155,127,232,0.22); animation: drift3 19s ease-in-out infinite; }
+        .spark { animation: twinkle 3s ease-in-out infinite; }
+        .spark.b { animation-delay: 0.8s; }
+        .spark.c { animation-delay: 1.6s; }
+        .spark.d { animation-delay: 2.4s; }
+        #particles { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+        #particles span { position: absolute; bottom: -12px; border-radius: 50%; opacity: 0; animation: rise linear infinite; will-change: transform; }
+
+        /* --- Page entrance --- */
+        .topbar   { animation: fadeUp 0.7s cubic-bezier(0.2,0.8,0.2,1) backwards; }
+        .hero     { animation: fadeUp 0.8s cubic-bezier(0.2,0.8,0.2,1) 0.1s backwards; }
+        h1        { animation: fadeUp 0.7s cubic-bezier(0.2,0.8,0.2,1) 0.25s backwards, shine 7s ease-in-out infinite; background-image: linear-gradient(90deg, #ffffff, #22d3ee, #9b7fe8, #ffffff); background-size: 300% 100%; }
+        .subtitle { animation: fadeUp 0.7s cubic-bezier(0.2,0.8,0.2,1) 0.35s backwards; }
+        .card     { animation: fadeUp 0.8s cubic-bezier(0.2,0.8,0.2,1) 0.4s backwards; }
+        .card > :not(.btn):not(.social) { animation: fadeUp 0.6s cubic-bezier(0.2,0.8,0.2,1) backwards; }
+        .card > :nth-child(1) { animation-delay: 0.57s; }
+        .card > :nth-child(2) { animation-delay: 0.64s; }
+        .card > :nth-child(3) { animation-delay: 0.71s; }
+        .card > :nth-child(4) { animation-delay: 0.78s; }
+        .card > :nth-child(5) { animation-delay: 0.85s; }
+        .card > :nth-child(6) { animation-delay: 0.92s; }
+        .card > :nth-child(7) { animation-delay: 0.99s; }
+        .card > :nth-child(8) { animation-delay: 1.06s; }
+        .card > :nth-child(9) { animation-delay: 1.13s; }
+        .card > :nth-child(10) { animation-delay: 1.20s; }
+        .card > :nth-child(11) { animation-delay: 1.27s; }
+        .card > :nth-child(12) { animation-delay: 1.34s; }
+        .social > * { animation: fadeUp 0.6s cubic-bezier(0.2,0.8,0.2,1) backwards; }
+        .social > :nth-child(1) { animation-delay: 1.3s; }
+        .social > :nth-child(2) { animation-delay: 1.4s; }
+        .card > .card-foot { animation-delay: 1.5s; }
+        #copyBtn {
+            animation-name: fadeUp, glowpulse;
+            animation-duration: 0.6s, 2.8s;
+            animation-delay: 1.2s, 2s;
+            animation-iteration-count: 1, infinite;
+            animation-fill-mode: backwards, none;
+            animation-timing-function: cubic-bezier(0.2,0.8,0.2,1), ease-in-out;
+        }
+
+        /* --- Logo, dots, key box --- */
+        .hero-arc2 { position: absolute; inset: 15px; border-radius: 50%; border: 1px dashed rgba(34,211,238,0.55); animation: spinRev 12s linear infinite; }
+        .key-icon { animation: floaty 4s ease-in-out infinite; }
+        .dot { animation: dotpulse 2s ease-out infinite; }
+        .card::after { animation: lineSweep 7s ease-in-out infinite; }
+        .key-box { animation: boxpulse 3.2s ease-in-out infinite; }
+        .key-box.reveal { animation: reveal 0.9s ease-out; }
+        .key-box.reveal #finalKey { display: inline-block; animation: keyin 0.8s ease-out; }
+        .tile { transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s; }
+        .tile:hover { transform: translateY(-3px); border-color: var(--cyan); box-shadow: 0 8px 20px rgba(34,211,238,0.15); }
+
+        /* --- Buttons: shimmer, press, ripple --- */
+        .btn, .btn-social { position: relative; overflow: hidden; -webkit-user-select: none; user-select: none; }
+        .btn::before, .btn-social::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0;
+            width: 35%; height: 100%;
+            background: linear-gradient(100deg, transparent, rgba(255,255,255,0.35), transparent);
+            transform: translateX(-160%) skewX(-20deg);
+            animation: sweep 4s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .btn-social::before { background: linear-gradient(100deg, transparent, rgba(255,255,255,0.18), transparent); }
+        .btn-telegram::before { animation-delay: 1s; }
+        .btn-youtube::before  { animation-delay: 2s; }
+        .btn:active, .btn-social:active { transform: scale(0.96); transition-duration: 0.1s; }
+        .ripple { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.45); transform: scale(0); animation: ripple 0.7s ease-out forwards; pointer-events: none; }
+        .confetti { position: fixed; width: 7px; height: 7px; border-radius: 2px; pointer-events: none; z-index: 200; animation: burst 0.9s ease-out forwards; }
+
+        #copyBtn.copied { animation: pop 0.55s ease-out; }
+        .btn-telegram svg { animation: planeidle 2.6s ease-in-out infinite; }
+        .btn-youtube svg  { animation: ytidle 2.4s ease-in-out infinite; }
+        .btn-telegram.sent svg { animation: planefly 1s ease-in-out; }
+        .btn-youtube.sent svg  { animation: playpop 0.8s ease-out; }
+        .btn-telegram.sent { box-shadow: 0 0 42px rgba(155,127,232,0.65); }
+        .btn-youtube.sent  { box-shadow: 0 0 42px rgba(34,211,238,0.6); }
+
+        /* --- Music button pulse --- */
+        .music-btn::after { content: none; }
+        .music-btn:not(.off)::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--cyan); animation: ring 1.8s ease-out infinite; pointer-events: none; }
+
+        /* --- Bypass card --- */
+        #bypassContainer .error-card { animation: shake 0.6s ease-out; }
+        .alert-icon { animation: alertpulse 1.6s ease-out infinite; }
+
+        /* --- Reduced motion --- */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+            .orb, #particles, .confetti, .ripple { display: none !important; }
+        }
+
+        /* --- Countdown timer --- */
+        @keyframes blink   { 50% { opacity: 0.25; } }
+        @keyframes tickpop { 0% { transform: scale(1.18); opacity: 0.7; } 100% { transform: none; opacity: 1; } }
+        .timer { background: rgba(18,14,46,0.8); border: 1px solid var(--card-border); border-radius: 18px; padding: 14px 14px 16px; margin-bottom: 16px; }
+        .timer-label { font-size: 10px; letter-spacing: 3px; color: var(--muted); font-weight: 700; margin-bottom: 12px; }
+        .timer-digits { display: flex; justify-content: center; align-items: flex-start; gap: 6px; }
+        .t-seg { min-width: 64px; }
+        .t-seg b { display: block; font-family: 'Courier New', monospace; font-size: 34px; line-height: 1; color: var(--cyan); text-shadow: 0 0 16px rgba(34,211,238,0.45); }
+        .t-seg small { display: block; margin-top: 6px; font-size: 9px; letter-spacing: 2px; color: var(--muted); font-weight: 700; }
+        .t-sep { font-family: 'Courier New', monospace; font-size: 30px; color: var(--purple); line-height: 1; animation: blink 1s steps(2, start) infinite; }
+        #tS.tick { animation: tickpop 0.3s ease-out; }
+        .timer-bar { height: 6px; border-radius: 99px; background: rgba(155,127,232,0.15); margin-top: 14px; overflow: hidden; }
+        .timer-fill { height: 100%; width: 100%; background: var(--grad); border-radius: 99px; transition: width 1s linear; }
+        .timer.warn .t-seg b { color: #ffc857; text-shadow: 0 0 16px rgba(255,200,87,0.45); }
+        .timer.warn .timer-fill { background: linear-gradient(90deg, #ffc857, #ff9f43); }
+        .timer.danger .t-seg b { color: var(--error); text-shadow: 0 0 16px rgba(255,93,115,0.5); }
+        .timer.danger .timer-fill { background: linear-gradient(90deg, #ff5d73, #ff8a9a); }
+    </style>
+</head>
+<body>
+
+<div class="spark a"></div>
+<div class="spark b"></div>
+<div class="spark c"></div>
+<div class="spark d"></div>
+<div class="orb o1"></div>
+<div class="orb o2"></div>
+<div class="orb o3"></div>
+<div id="particles"></div>
+
+<div class="container">
+    <div id="mainContainer">
+
+        <div class="topbar">
+            <div class="brand">
+                <div class="brand-logo"><img src="./assets/logo.png" alt="ALPHA"></div>
+                <div>
+                    <div class="brand-name">ALPHA LAG</div>
+                    <div class="brand-sub">KEY GENERATION SYSTEM</div>
+                </div>
+            </div>
+            <div class="status-pill"><span class="dot"></span>SYSTEM ONLINE</div>
+        </div>
+
+        <div class="hero">
+            <div class="hero-arc"></div>
+            <div class="hero-arc2"></div>
+            <div class="key-icon">
+                <img src="./assets/logo.png" alt="ALPHA">
+            </div>
+        </div>
+
+        <h1>Access Unlocked</h1>
+        <p class="subtitle">Your device-locked license key is ready.</p>
+
+        <div class="card">
+            <div class="pill"><span class="dot"></span>GENERATION SUCCESS</div>
+            <h2>Generation Success!</h2>
+            <p class="card-p">This key is locked to your device. Share it, and it won't work for others.</p>
+
+            <div class="ip-pill"><span class="dot"></span>YOUR IP <span>&bull;</span> <b id="ipText">FETCHING...</b></div>
+
+            <div class="tiles">
+                <div class="tile"><small>SECURITY</small><b>DEVICE LOCKED</b></div>
+                <div class="tile"><small>VALIDITY</small><b>DAILY KEY</b></div>
+            </div>
+
+            <div class="divider"></div>
+            <div class="expires">EXPIRES: <span id="expiresText">--</span></div>
+
+            <div class="timer" id="timerBox">
+                <div class="timer-label">KEY EXPIRES IN</div>
+                <div class="timer-digits">
+                    <div class="t-seg"><b id="tH">00</b><small>HRS</small></div>
+                    <span class="t-sep">:</span>
+                    <div class="t-seg"><b id="tM">00</b><small>MIN</small></div>
+                    <span class="t-sep">:</span>
+                    <div class="t-seg"><b id="tS">00</b><small>SEC</small></div>
+                </div>
+                <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+            </div>
+
+            <div class="key-label"><span>YOUR ACCESS KEY</span><span>SECURE</span></div>
+            <div class="key-box">
+                <span id="finalKey">SECURE FETCHING...</span>
+            </div>
+
+            <button class="btn" id="copyBtn" onclick="copyKey()">
+                COPY TO CLIPBOARD
+            </button>
+
+            <div class="social">
+                <a class="btn-social btn-telegram" href="https://t.me/+4b0xpjmStexmMjU1" target="_blank" rel="noopener noreferrer">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.9 3.3a1.3 1.3 0 0 0-1.35-.2L2.7 10.1c-1.2.5-1.2 1.2-.2 1.5l4.6 1.4 1.8 5.5c.2.6.4.8.8.8.4 0 .6-.2.9-.5l2.2-2.1 4.6 3.4c.8.5 1.5.2 1.7-.8l3-14.2c.3-1.2-.4-1.8-1.2-1.8zM8.6 12.6l9.9-6.2c.5-.3.9-.1.6.2l-8.1 7.3-.3 3.4-2.1-4.7z"/></svg>
+                    Join Telegram
+                </a>
+                <a class="btn-social btn-youtube" href="https://youtube.com/@alphaxmod1?feature=shared" target="_blank" rel="noopener noreferrer">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg>
+                    Subscribe on YouTube
+                </a>
+            </div>
+
+            <div class="card-foot"><span class="dot" style="display:inline-block;margin-right:8px;vertical-align:middle"></span>DAILY KEY &bull; SECURE KEY SYSTEM</div>
+        </div>
+    </div>
+
+    <div id="bypassContainer">
+        <div class="error-card">
+            <div class="alert-icon">!</div>
+            <div class="alert-tag">SECURITY ALERT</div>
+            <div class="error-title">ACCESS DENIED</div>
+            <p class="error-text">Direct access to the key generation system is restricted. Please complete the required steps using the official access route.</p>
+            <div class="tiles">
+                <div class="tile"><small>&#128274; PROTECTED</small><b>DEVICE VERIFICATION</b></div>
+                <div class="tile"><small>&#10003; REQUIRED</small><b>OFFICIAL ACCESS</b></div>
+            </div>
+            <button class="btn btn-red" onclick="location.href='steps.html'">RETURN TO STEPS</button>
+        </div>
+    </div>
+
+    <div class="footer">ALPHA LAG SECURITY SYSTEM</div>
+</div>
+
+<audio id="bgMusic" src="./assets/music.mp3" loop preload="auto"></audio>
+<button class="music-btn" id="musicBtn" onclick="toggleMusic()" aria-label="Music on/off">🔊</button>
+
+<script>
+    // --- Bypass detection: steps.html se shortener khulne ke 3 minute ke andar yahan aaye to BYPASS ---
+    const SHORT_START_KEY = "alpha_short_start";
+    const MIN_SHORTENER_MS = 3 * 60 * 1000; // 3 minute
+
+    function isBypassDetected() {
+        try {
+            const t = parseInt(localStorage.getItem(SHORT_START_KEY), 10);
+            if (!t) return false; // steps.html ka time nahi mila => pehle wale rules hi chalenge
+            const elapsed = Date.now() - t;
+            return elapsed >= 0 && elapsed < MIN_SHORTENER_MS;
+        } catch (e) { return false; }
+    }
+
+    function showBypassDetected() {
+        document.getElementById('mainContainer').style.display = "none";
+        const box = document.getElementById('bypassContainer');
+        box.style.display = "block";
+        const tag = box.querySelector('.alert-tag');
+        const title = box.querySelector('.error-title');
+        const text = box.querySelector('.error-text');
+        if (tag) tag.innerText = "BYPASS DETECTED";
+        if (title) title.innerText = "BYPASS DETECTED";
+        if (text) text.innerText = "You completed the shortener too quickly. Please go back and complete all the steps properly to get your key.";
+        document.getElementById('finalKey').innerText = "BYPASS DETECTED";
+    }
+
+    async function checkSecurity() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const source = urlParams.get('source');
+        const referrer = document.referrer;
+        
+        if (source === "official" || referrer.includes("earnlinks.io") || referrer.includes("lootdest.org") || referrer.includes("steps.html")) {
+            if (isBypassDetected()) {
+                showBypassDetected();
+                return;
+            }
+            if (source === "official") {
+                const cleanUrl = window.location.protocol + "//" + window.location.host + window.location.pathname;
+                window.history.replaceState({}, document.title, cleanUrl);
+            }
+            document.getElementById('mainContainer').style.display = "block";
+            generateLockedKey(); 
+        } else {
+            document.getElementById('mainContainer').style.display = "none";
+            document.getElementById('bypassContainer').style.display = "block";
+            document.getElementById('finalKey').innerText = "ACCESS DENIED";
+        }
+    }
+
+    async function generateLockedKey() {
+    try {
+        const response = await fetch('https://api.ipify.org?format=json');
+        const data = await response.json();
+        const ip = data.ip;
+        const ipEl = document.getElementById('ipText');
+        if (ipEl) ipEl.innerText = ip;
+
+        // Aaj ki Date (Daily expiry ke liye)
+        const day = Math.floor(Date.now() / 86400000);
+        const ipSeed = parseInt(ip.replace(/\./g, '').substring(0, 6)); 
+        
+        // Seed: IP + Date + Year (Ye App se match hona chahiye)
+        let seed = ipSeed + day + 2026; 
+        
+        function rnd() { 
+            var x = Math.sin(seed++) * 10000; 
+            return Math.abs(x - Math.floor(x)); 
+        }
+        
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let segments = [];
+        for(let i=0; i<3; i++) {
+            let s = "";
+            for(let j=0; j<4; j++) {
+                let r = Math.floor(rnd() * chars.length);
+                s += chars.charAt(r);
+            }
+            segments.push(s);
+        }
+
+        const finalKey = "ALPHA-" + segments.join("-");
+        document.getElementById('finalKey').innerText = finalKey;
+
+    } catch (err) {
+        document.getElementById('finalKey').innerText = "CONNECT TO INTERNET";
+        const ipEl2 = document.getElementById('ipText');
+        if (ipEl2) ipEl2.innerText = "UNAVAILABLE";
+    }
+}
+
+
+
+    function copyKey() {
+        const keyText = document.getElementById('finalKey').innerText;
+        if(keyText.includes("SECURE") || keyText.includes("CONNECT")) return;
+
+        navigator.clipboard.writeText(keyText).then(() => {
+            const btn = document.getElementById('copyBtn');
+            btn.innerText = "COPIED SUCCESSFULLY! ✅";
+            btn.style.background = "#22d3ee";
+            btn.classList.add('copied');
+            celebrate(btn);
+            setTimeout(() => { 
+                btn.innerText = "COPY TO CLIPBOARD"; 
+                btn.style.background = "";
+                btn.classList.remove('copied');
+            }, 2000);
+        });
+    }
+
+
+    // --- Background music ---
+    const bgMusic = document.getElementById('bgMusic');
+    const musicBtn = document.getElementById('musicBtn');
+    let musicWanted = true;
+
+    function updateMusicBtn() {
+        const audible = !bgMusic.paused && !bgMusic.muted;
+        musicBtn.innerText = audible ? "🔊" : "🔇";
+        musicBtn.classList.toggle('off', !audible);
+    }
+
+    // Page khulte hi music start: pehle awaaz ke saath try karta hai,
+    // agar browser roke to muted start karta hai aur pehle touch par awaaz on kar deta hai
+    function startMusic() {
+        if (!musicWanted) return;
+        bgMusic.volume = 0.5;
+        bgMusic.muted = false;
+        bgMusic.play().then(updateMusicBtn).catch(() => {
+            bgMusic.muted = true;
+            bgMusic.play().then(updateMusicBtn).catch(() => {});
+        });
+    }
+
+    function unmuteOnTouch(e) {
+        if (e && e.target && e.target.closest && e.target.closest('#musicBtn')) return;
+        if (!musicWanted) return;
+        bgMusic.muted = false;
+        if (bgMusic.paused) bgMusic.play().catch(() => {});
+        updateMusicBtn();
+        if (!bgMusic.paused && !bgMusic.muted) {
+            ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown', 'scroll', 'wheel']
+                .forEach(evt => document.removeEventListener(evt, unmuteOnTouch));
+        }
+    }
+
+    function toggleMusic() {
+        if (bgMusic.paused || bgMusic.muted) {
+            musicWanted = true;
+            bgMusic.muted = false;
+            bgMusic.play().then(updateMusicBtn).catch(() => {});
+        } else {
+            musicWanted = false;
+            bgMusic.pause();
+        }
+        updateMusicBtn();
+    }
+
+    ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown', 'scroll', 'wheel']
+        .forEach(evt => document.addEventListener(evt, unmuteOnTouch, { passive: true }));
+    bgMusic.addEventListener('play', updateMusicBtn);
+    bgMusic.addEventListener('pause', updateMusicBtn);
+    startMusic();
+    window.addEventListener('load', () => { if (bgMusic.paused) startMusic(); });
+    updateMusicBtn();
+
+
+    // --- Key expiry time (key har din UTC din badalne par naya banti hai) ---
+    function showExpiry() {
+        const el = document.getElementById('expiresText');
+        if (!el) return;
+        const next = (Math.floor(Date.now() / 86400000) + 1) * 86400000;
+        el.innerText = new Date(next).toLocaleString('en-US', {
+            month: 'short', day: '2-digit', year: 'numeric',
+            hour: '2-digit', minute: '2-digit', timeZoneName: 'short'
+        });
+    }
+    showExpiry();
+
+    // --- Live countdown (key jis time par badalti hai, usi tak ginti) ---
+    let timerDay = Math.floor(Date.now() / 86400000);
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function tickTimer() {
+        const dayMs = 86400000;
+        const now = Date.now();
+        const dayNow = Math.floor(now / dayMs);
+        const left = (dayNow + 1) * dayMs - now;
+
+        // Naya din = nayi key: key dobara banao aur timer naye sire se shuru
+        if (dayNow !== timerDay) {
+            timerDay = dayNow;
+            showExpiry();
+            const mc = document.getElementById('mainContainer');
+            if (mc && mc.style.display === 'block') generateLockedKey();
+        }
+
+        const h = Math.floor(left / 3600000);
+        const m = Math.floor((left % 3600000) / 60000);
+        const sec = Math.floor((left % 60000) / 1000);
+        const tH = document.getElementById('tH'), tM = document.getElementById('tM'), tS = document.getElementById('tS');
+        if (!tH) return;
+        tH.innerText = pad2(h); tM.innerText = pad2(m); tS.innerText = pad2(sec);
+        tS.classList.remove('tick'); void tS.offsetWidth; tS.classList.add('tick');
+
+        const fill = document.getElementById('timerFill');
+        if (fill) fill.style.width = (left / dayMs * 100) + '%';
+        const box = document.getElementById('timerBox');
+        if (box) {
+            box.classList.toggle('warn', left <= 3600000 && left > 300000);
+            box.classList.toggle('danger', left <= 300000);
+        }
+    }
+    tickTimer();
+    setInterval(tickTimer, 1000);
+    document.addEventListener('visibilitychange', tickTimer);
+
+
+    // ===================== Animations (sirf look ke liye) =====================
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function burst(el, n) {
+        if (reduceMotion) return;
+        const r = el.getBoundingClientRect();
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const cols = ['#22d3ee', '#9b7fe8', '#ffffff', '#7ef0ff'];
+        for (let i = 0; i < (n || 16); i++) {
+            const s = document.createElement('span');
+            const ang = Math.random() * Math.PI * 2;
+            const dist = 60 + Math.random() * 100;
+            s.className = 'confetti';
+            s.style.cssText = 'left:' + cx + 'px;top:' + cy + 'px;--dx:' + (Math.cos(ang) * dist) + 'px;--dy:' + (Math.sin(ang) * dist) + 'px;background:' + cols[i % cols.length] + ';';
+            document.body.appendChild(s);
+            setTimeout(() => s.remove(), 1000);
+        }
+    }
+
+    function celebrate(btn) {
+        burst(btn, 22);
+        const box = document.querySelector('.key-box');
+        if (box) { box.classList.remove('reveal'); void box.offsetWidth; box.classList.add('reveal'); setTimeout(() => box.classList.remove('reveal'), 1000); }
+    }
+
+    // Ripple har button par
+    document.addEventListener('pointerdown', function (e) {
+        const t = e.target.closest ? e.target.closest('.btn, .btn-social') : null;
+        if (!t) return;
+        const r = t.getBoundingClientRect();
+        const size = Math.max(r.width, r.height) * 2;
+        const s = document.createElement('span');
+        s.className = 'ripple';
+        s.style.cssText = 'width:' + size + 'px;height:' + size + 'px;left:' + (e.clientX - r.left - size / 2) + 'px;top:' + (e.clientY - r.top - size / 2) + 'px;';
+        t.appendChild(s);
+        setTimeout(() => s.remove(), 750);
+    }, { passive: true });
+
+    // Telegram / YouTube click animation
+    document.querySelectorAll('.btn-telegram, .btn-youtube').forEach(function (a) {
+        a.addEventListener('click', function () {
+            a.classList.add('sent');
+            burst(a, 14);
+            setTimeout(() => a.classList.remove('sent'), 1100);
+        });
+    });
+
+    // Key aate hi flash + blur-in animation
+    const keyEl = document.getElementById('finalKey');
+    if (keyEl && window.MutationObserver) {
+        new MutationObserver(function () {
+            const box = document.querySelector('.key-box');
+            if (!box) return;
+            box.classList.remove('reveal'); void box.offsetWidth; box.classList.add('reveal');
+            setTimeout(() => box.classList.remove('reveal'), 1000);
+        }).observe(keyEl, { childList: true, characterData: true, subtree: true });
+    }
+
+    // Upar uthte particles
+    (function () {
+        const wrap = document.getElementById('particles');
+        if (!wrap || reduceMotion) return;
+        const cols = ['#22d3ee', '#9b7fe8', '#ffffff'];
+        for (let i = 0; i < 22; i++) {
+            const p = document.createElement('span');
+            const size = 2 + Math.random() * 3;
+            p.style.cssText = 'left:' + (Math.random() * 100) + '%;width:' + size + 'px;height:' + size + 'px;background:' + cols[i % 3] + ';box-shadow:0 0 8px ' + cols[i % 3] + ';--sx:' + ((Math.random() * 80) - 40) + 'px;animation-duration:' + (9 + Math.random() * 9) + 's;animation-delay:' + (-Math.random() * 14) + 's;';
+            wrap.appendChild(p);
+        }
+    })();
+
+    window.onload = checkSecurity;
+</script>
+</body>
+</html>
