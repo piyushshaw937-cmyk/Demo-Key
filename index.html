@@ -655,17 +655,6 @@
         } catch (e) { return false; }
     }
 
-    // steps.html se Step 2 dabaye 1 ghante ke andar ho => official route maana jayega
-    // (kuch shortener referrer nahi bhejte, isliye ye backup hai)
-    function cameFromSteps() {
-        try {
-            const t = parseInt(localStorage.getItem(SHORT_START_KEY), 10);
-            if (!t) return false;
-            const elapsed = Date.now() - t;
-            return elapsed >= 0 && elapsed < 60 * 60 * 1000;
-        } catch (e) { return false; }
-    }
-
     function showBypassDetected() {
         document.getElementById('mainContainer').style.display = "none";
         const box = document.getElementById('bypassContainer');
@@ -684,7 +673,7 @@
         const source = urlParams.get('source');
         const referrer = document.referrer;
         
-        if (source === "official" || referrer.includes("earnlinks.io") || referrer.includes("lootdest.org") || referrer.includes("vplink") || referrer.includes("steps.html") || cameFromSteps()) {
+        if (source === "official" || referrer.includes("earnlinks.io") || referrer.includes("lootdest.org") || referrer.includes("vplink") || referrer.includes("steps.html")) {
             if (isBypassDetected()) {
                 showBypassDetected();
                 return;
