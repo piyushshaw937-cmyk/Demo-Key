@@ -787,7 +787,6 @@
 
         /* --- Logo --- */
         .hero-logo-wrap { animation: fadeSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both, floaty 4s ease-in-out 0.8s infinite; }
-        .hero-arc2 { position: absolute; inset: -10px; border-radius: 50%; border: 1px dashed rgba(34,211,238,0.6); animation: spinRev 12s linear infinite; pointer-events: none; }
 
         /* --- Top bar --- */
         .topbar { position: relative; overflow: hidden; }
@@ -915,33 +914,80 @@
             .main-card { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7); }
         }
 
-        /* ===== Logo ke aaspaas gol circles + lines ===== */
-        .hero-logo-wrap { margin: 36px auto 52px; }
-        .hero-fx { position: absolute; border-radius: 50%; pointer-events: none; }
-        .hx-pulse { inset: 0; border: 1.5px solid var(--accent-cyan); opacity: 0; animation: hxPulse 3.2s ease-out infinite; }
-        .hx-pulse.p2 { border-color: var(--accent-purple); animation-delay: 1.6s; }
-        .hx-dash { inset: -18px; border: 1.5px dotted rgba(168,85,247,0.8); animation: spinAura 16s linear infinite; }
-        .hx-arc { inset: -26px; border: 2px solid transparent; border-top-color: var(--accent-cyan); border-bottom-color: var(--accent-purple); animation: spinAura 5s linear infinite; }
-        .hx-ticks {
-            inset: -38px;
-            background: repeating-conic-gradient(from 0deg, rgba(34,211,238,0.85) 0 2deg, transparent 2deg 15deg);
-            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
-            mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+        /* ===== LOGO RINGS V2: logo ke aaspaas naye gol circles + lines =====
+           Sirf transform/opacity animate hote hain => lag nahi, phone par bhi smooth */
+        .hero-logo-wrap { margin: 46px auto 58px; }
+        .lg { position: absolute; pointer-events: none; border-radius: 50%; }
+
+        /* 1) Peeche halka glow (saans lete hue) */
+        .lg-halo {
+            inset: -36px;
+            background: radial-gradient(circle, rgba(34,211,238,0.30) 0%, rgba(140,122,230,0.20) 38%, rgba(140,122,230,0) 68%);
+            animation: lgHalo 3.6s ease-in-out infinite;
+        }
+        @keyframes lgHalo { 0%,100% { transform: scale(0.92); opacity: 0.65; } 50% { transform: scale(1.06); opacity: 1; } }
+
+        /* 2) Andar wali ring: 4 tukdon wali (cyan + purple), aaram se ghoomti */
+        .lg-seg {
+            inset: -8px;
+            background: conic-gradient(
+                var(--accent-cyan) 0deg 62deg, transparent 62deg 90deg,
+                var(--accent-purple) 90deg 152deg, transparent 152deg 180deg,
+                var(--accent-cyan) 180deg 242deg, transparent 242deg 270deg,
+                var(--accent-purple) 270deg 332deg, transparent 332deg 360deg);
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+            animation: spinAura 12s linear infinite;
+        }
+
+        /* 3) Bareek dash wali ring (ulti disha mein) */
+        .lg-dots {
+            inset: -16px;
+            background: repeating-conic-gradient(rgba(168,85,247,0.95) 0deg 1.6deg, transparent 1.6deg 7.5deg);
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
             animation: spinRev 22s linear infinite;
         }
-        .hx-orbit::before, .hx-orbit::after { content: ""; position: absolute; left: 50%; border-radius: 50%; }
-        .hx-orbit::before { top: -4px; width: 8px; height: 8px; margin-left: -4px; }
-        .hx-orbit::after { bottom: -3px; width: 6px; height: 6px; margin-left: -3px; }
-        .hx-orbit.ob1 { inset: -26px; animation: spinAura 7s linear infinite; }
-        .hx-orbit.ob1::before { background: var(--accent-cyan); box-shadow: 0 0 10px var(--accent-cyan); }
-        .hx-orbit.ob1::after { background: #fff; box-shadow: 0 0 8px #fff; }
-        .hx-orbit.ob2 { inset: -18px; animation: spinRev 9s linear infinite; }
-        .hx-orbit.ob2::before { background: var(--accent-purple); box-shadow: 0 0 10px var(--accent-purple); }
-        .hx-orbit.ob2::after { background: var(--accent-cyan); box-shadow: 0 0 8px var(--accent-cyan); }
-        .hx-orbit.ob3 { inset: -38px; animation: spinAura 12s linear infinite; }
-        .hx-orbit.ob3::before { background: #a855f7; box-shadow: 0 0 10px #a855f7; }
-        .hx-orbit.ob3::after { display: none; }
-        @keyframes hxPulse { 0% { transform: scale(1); opacity: 0.65; } 100% { transform: scale(2.7); opacity: 0; } }
+
+        /* 4) Gauge jaisi ticks: har 30 degree par lambi, har 6 degree par chhoti */
+        .lg-ticks { inset: -28px; animation: spinAura 70s linear infinite; }
+        .lg-ticks::before, .lg-ticks::after { content: ""; position: absolute; inset: 0; border-radius: 50%; }
+        .lg-ticks::before {
+            background: repeating-conic-gradient(rgba(140,122,230,0.6) 0deg 0.7deg, transparent 0.7deg 6deg);
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+        }
+        .lg-ticks::after {
+            background: repeating-conic-gradient(rgba(34,211,238,0.95) 0deg 1.2deg, transparent 1.2deg 30deg);
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px));
+        }
+
+        /* 5) Do comet: peeche patli chamakti poonchh, aage chamakta bindu */
+        .lg-orbit { will-change: transform; }
+        .lg-orbit::before, .lg-orbit::after { content: ""; position: absolute; }
+        .lg-orbit::before {
+            inset: 0; border-radius: 50%;
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+        }
+        .lg-orbit::after {
+            top: 1.5px; left: 50%; width: 8px; height: 8px; border-radius: 50%;
+            transform: translate(-50%, -50%); background: #ffffff;
+        }
+        .lg-orbit.c1 { inset: -22px; animation: spinAura 4.2s linear infinite; }
+        .lg-orbit.c1::before { background: conic-gradient(from 0deg, rgba(34,211,238,0) 0deg 210deg, rgba(34,211,238,0.95) 360deg); }
+        .lg-orbit.c1::after  { box-shadow: 0 0 10px 3px var(--accent-cyan); }
+        .lg-orbit.c2 { inset: -36px; animation: spinRev 7.5s linear infinite; }
+        .lg-orbit.c2::before { background: conic-gradient(from 0deg, rgba(168,85,247,0.95) 0deg, rgba(168,85,247,0) 150deg 360deg); }
+        .lg-orbit.c2::after  { width: 6px; height: 6px; box-shadow: 0 0 9px 3px #a855f7; }
+
+        /* 6) Bahar ki taraf failti do pulse rings */
+        .lg-pulse { inset: 0; border: 1.5px solid var(--accent-cyan); opacity: 0; animation: lgPulse 3.6s ease-out infinite; }
+        .lg-pulse.p2 { border-color: var(--accent-purple); animation-delay: 1.8s; }
+        @keyframes lgPulse { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(2.3); opacity: 0; } }
+
+        .lg-halo, .lg-seg, .lg-dots, .lg-ticks, .lg-pulse { will-change: transform; }
     </style>
 </head>
 <body>
@@ -975,15 +1021,14 @@
 
         <main class="container">
             <div class="hero-logo-wrap">
-                <div class="hero-arc2"></div>
-                <div class="hero-fx hx-pulse"></div>
-                <div class="hero-fx hx-pulse p2"></div>
-                <div class="hero-fx hx-dash"></div>
-                <div class="hero-fx hx-arc"></div>
-                <div class="hero-fx hx-ticks"></div>
-                <div class="hero-fx hx-orbit ob1"></div>
-                <div class="hero-fx hx-orbit ob2"></div>
-                <div class="hero-fx hx-orbit ob3"></div>
+                <div class="lg lg-halo"></div>
+                <div class="lg lg-pulse"></div>
+                <div class="lg lg-pulse p2"></div>
+                <div class="lg lg-ticks"></div>
+                <div class="lg lg-dots"></div>
+                <div class="lg lg-seg"></div>
+                <div class="lg lg-orbit c2"></div>
+                <div class="lg lg-orbit c1"></div>
                 <img src="./assets/logo.png" alt="ALPHA LAG Logo" class="hero-logo" onerror="this.style.display='none'">
             </div>
             <div class="badge">SECURE VERIFICATION</div>
