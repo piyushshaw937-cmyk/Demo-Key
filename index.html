@@ -792,8 +792,8 @@
         const ipEl = document.getElementById('ipText');
         if (ipEl) ipEl.innerText = ip;
 
-        // Aaj ki Date (Daily expiry ke liye)
-        const day = Math.floor(Date.now() / 86400000);
+        // Aaj ki Date (Daily expiry ke liye) - App ke saath match: roz subah 6:00 AM IST par badalti hai
+        const day = Math.floor((Date.now() - 1800000) / 86400000);
         const ipSeed = parseInt(ip.replace(/\./g, '').substring(0, 6)); 
         
         // Seed: IP + Date + Year (Ye App se match hona chahiye)
@@ -906,7 +906,8 @@
     function showExpiry() {
         const el = document.getElementById('expiresText');
         if (!el) return;
-        const next = (Math.floor(Date.now() / 86400000) + 1) * 86400000;
+        // Key subah 6:00 AM IST (= 00:30 UTC) par badalti hai
+        const next = (Math.floor((Date.now() - 1800000) / 86400000) + 1) * 86400000 + 1800000;
         el.innerText = new Date(next).toLocaleString('en-US', {
             month: 'short', day: '2-digit', year: 'numeric',
             hour: '2-digit', minute: '2-digit', timeZoneName: 'short'
@@ -915,13 +916,13 @@
     showExpiry();
 
     // --- Live countdown (key jis time par badalti hai, usi tak ginti) ---
-    let timerDay = Math.floor(Date.now() / 86400000);
+    let timerDay = Math.floor((Date.now() - 1800000) / 86400000);
     function pad2(n) { return String(n).padStart(2, '0'); }
     function tickTimer() {
         const dayMs = 86400000;
         const now = Date.now();
-        const dayNow = Math.floor(now / dayMs);
-        const left = (dayNow + 1) * dayMs - now;
+        const dayNow = Math.floor((now - 1800000) / dayMs);
+        const left = (dayNow + 1) * dayMs + 1800000 - now;
 
         // Naya din = nayi key: key dobara banao aur timer naye sire se shuru
         if (dayNow !== timerDay) {
@@ -1026,4 +1027,4 @@
     window.onload = checkSecurity;
 </script>
 </body>
-</html>
+                </html>
