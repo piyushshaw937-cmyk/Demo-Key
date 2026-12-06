@@ -586,6 +586,85 @@
         .social-btn.yt:hover { color: #ff5c6c; border-color: #ff5c6c; }
         .social-btn.tg:hover { color: var(--accent-cyan); border-color: var(--accent-cyan); }
 
+
+        /* ===== Tutorial video (16:9) ===== */
+        .video-card {
+            margin-top: 20px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 16px;
+            text-align: left;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7), inset 0 0 24px rgba(140, 122, 230, 0.05);
+            animation: fadeSlideUp 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .video-title {
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            color: var(--accent-cyan);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .video-frame {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #000;
+            border: 1px solid rgba(140, 122, 230, 0.3);
+        }
+
+        .video-frame video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            background: #000;
+        }
+
+        .video-play {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(7, 6, 16, 0.35);
+            transition: opacity 0.3s ease, background 0.25s ease;
+        }
+
+        .video-play:hover { background: rgba(7, 6, 16, 0.2); }
+
+        .video-play span {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            padding-left: 4px;
+            color: #070610;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
+            box-shadow: 0 0 24px var(--cyan-glow);
+            transition: transform 0.25s ease;
+        }
+
+        .video-play:hover span { transform: scale(1.1); }
+
+        .video-frame.playing .video-play {
+            opacity: 0;
+            pointer-events: none;
+        }
+
         .footer-note {
             margin-top: 20px;
             font-size: 10px;
@@ -1102,6 +1181,16 @@
                 </button>
             </div>
 
+            <section class="video-card" id="videoCard">
+                <div class="video-title">▶ How to Complete Shortener</div>
+                <div class="video-frame" id="videoFrame">
+                    <video id="howToVideo" src="./assets/how-to-complete-shortener.mp4#t=0.1" preload="metadata" playsinline controls controlsList="nodownload"></video>
+                    <button type="button" class="video-play" id="videoPlayBtn" aria-label="Play video">
+                        <span>▶</span>
+                    </button>
+                </div>
+            </section>
+
             <div class="footer-note">Protected by ALPHA LAG</div>
         </main>
     </div>
@@ -1365,6 +1454,41 @@
         bgMusic.addEventListener("play", syncAudioIcon);
         bgMusic.addEventListener("pause", syncAudioIcon);
         bgMusic.addEventListener("volumechange", syncAudioIcon);
+
+
+        // ===== Tutorial video: click to play in place =====
+        (function () {
+            const frame = document.getElementById("videoFrame");
+            const video = document.getElementById("howToVideo");
+            const playBtn = document.getElementById("videoPlayBtn");
+            let musicWasPlaying = false;
+
+            playBtn.addEventListener("click", () => {
+                frame.classList.add("playing");
+                video.play().catch(() => {});
+            });
+
+            video.addEventListener("play", () => {
+                frame.classList.add("playing");
+                musicWasPlaying = !bgMusic.paused && !bgMusic.muted;
+                if (musicWasPlaying) bgMusic.pause();
+            });
+
+            function resumeMusic() {
+                if (musicWasPlaying) {
+                    musicWasPlaying = false;
+                    bgMusic.play().catch(() => {});
+                }
+            }
+            video.addEventListener("pause", resumeMusic);
+            video.addEventListener("ended", () => {
+                frame.classList.remove("playing");
+                resumeMusic();
+            });
+
+            // Enter on the video should not trigger the "continue" step
+            document.getElementById("videoCard").addEventListener("keydown", (e) => e.stopPropagation());
+        })();
 
         updateClock(false);
         setInterval(() => updateClock(false), 1000);
