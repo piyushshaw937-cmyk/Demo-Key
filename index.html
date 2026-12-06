@@ -617,6 +617,92 @@
 
         /* 5) Chalne wali cheezein apni GPU layer pe */
         .hero-arc, .hero-arc2, .key-icon, .deny-ring, .deny-ring2, .deny-logo { will-change: transform; }
+
+        /* =============================================================
+           LOGO RINGS V2 (Access Unlocked page): naye gol circles + lines
+           Sirf transform/opacity animate hote hain => lag nahi
+           ============================================================= */
+        .hero { margin: 8px auto 28px; animation: fadeUp 0.8s cubic-bezier(0.2,0.8,0.2,1) 0.1s backwards, floaty 4s ease-in-out 0.9s infinite; }
+        .hero::after { content: none; animation: none; }
+        .hero::before {
+            content: ""; position: absolute; inset: 25px; border-radius: 50%; border: 0; z-index: 5;
+            background: conic-gradient(from 0deg, var(--purple), var(--cyan), #a855f7, var(--purple));
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+            animation: spin 6s linear infinite; will-change: transform;
+        }
+        .key-icon { animation: none; background: var(--bg-2); background-clip: padding-box; box-shadow: 0 0 26px rgba(155,127,232,0.4), 0 0 14px rgba(34,211,238,0.3); }
+
+        .lg { position: absolute; pointer-events: none; border-radius: 50%; }
+
+        /* 1) Peeche halka glow (saans lete hue) */
+        .lg-halo {
+            inset: -27px;
+            background: radial-gradient(circle, rgba(34,211,238,0.30) 0%, rgba(155,127,232,0.20) 38%, rgba(155,127,232,0) 68%);
+            animation: lgHalo 3.6s ease-in-out infinite;
+        }
+        @keyframes lgHalo { 0%,100% { transform: scale(0.92); opacity: 0.65; } 50% { transform: scale(1.06); opacity: 1; } }
+
+        /* 2) Andar wali ring: 4 tukdon wali (cyan + purple) */
+        .lg-seg {
+            inset: 17px;
+            background: conic-gradient(
+                var(--cyan) 0deg 62deg, transparent 62deg 90deg,
+                var(--purple) 90deg 152deg, transparent 152deg 180deg,
+                var(--cyan) 180deg 242deg, transparent 242deg 270deg,
+                var(--purple) 270deg 332deg, transparent 332deg 360deg);
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+            animation: spin 12s linear infinite;
+        }
+
+        /* 3) Bareek dash wali ring (ulti disha mein) */
+        .lg-dots {
+            inset: 10px;
+            background: repeating-conic-gradient(rgba(168,85,247,0.95) 0deg 1.4deg, transparent 1.4deg 6.5deg);
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+            animation: spinRev 22s linear infinite;
+        }
+
+        /* 4) Gauge jaisi ticks: har 30 degree par lambi, har 6 degree par chhoti */
+        .lg-ticks { inset: -5px; animation: spin 70s linear infinite; }
+        .lg-ticks::before, .lg-ticks::after { content: ""; position: absolute; inset: 0; border-radius: 50%; }
+        .lg-ticks::before {
+            background: repeating-conic-gradient(rgba(155,127,232,0.6) 0deg 0.6deg, transparent 0.6deg 6deg);
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+        }
+        .lg-ticks::after {
+            background: repeating-conic-gradient(rgba(34,211,238,0.95) 0deg 1deg, transparent 1deg 30deg);
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px));
+        }
+
+        /* 5) Do comet: peeche patli chamakti poonchh, aage chamakta bindu */
+        .lg-orbit::before, .lg-orbit::after { content: ""; position: absolute; }
+        .lg-orbit::before {
+            inset: 0; border-radius: 50%;
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+        }
+        .lg-orbit::after {
+            top: 1.5px; left: 50%; width: 8px; height: 8px; border-radius: 50%;
+            transform: translate(-50%, -50%); background: #ffffff;
+        }
+        .lg-orbit.c1 { inset: 4px; animation: spin 4.2s linear infinite; }
+        .lg-orbit.c1::before { background: conic-gradient(from 0deg, rgba(34,211,238,0) 0deg 210deg, rgba(34,211,238,0.95) 360deg); }
+        .lg-orbit.c1::after  { box-shadow: 0 0 10px 3px var(--cyan); }
+        .lg-orbit.c2 { inset: -13px; animation: spinRev 7.5s linear infinite; }
+        .lg-orbit.c2::before { background: conic-gradient(from 0deg, rgba(168,85,247,0.95) 0deg, rgba(168,85,247,0) 150deg 360deg); }
+        .lg-orbit.c2::after  { width: 6px; height: 6px; box-shadow: 0 0 9px 3px #a855f7; }
+
+        /* 6) Bahar ki taraf failti do pulse rings (logo ke size se shuru) */
+        .lg-pulse { inset: 25px; border: 1.5px solid var(--cyan); opacity: 0; animation: lgPulse 3.6s ease-out infinite; }
+        .lg-pulse.p2 { border-color: var(--purple); animation-delay: 1.8s; }
+        @keyframes lgPulse { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(2); opacity: 0; } }
+
+        .lg-halo, .lg-seg, .lg-dots, .lg-ticks, .lg-pulse, .lg-orbit { will-change: transform; }
     </style>
 </head>
 <body>
@@ -645,8 +731,14 @@
         </div>
 
         <div class="hero">
-            <div class="hero-arc"></div>
-            <div class="hero-arc2"></div>
+            <div class="lg lg-halo"></div>
+            <div class="lg lg-pulse"></div>
+            <div class="lg lg-pulse p2"></div>
+            <div class="lg lg-ticks"></div>
+            <div class="lg lg-dots"></div>
+            <div class="lg lg-seg"></div>
+            <div class="lg lg-orbit c2"></div>
+            <div class="lg lg-orbit c1"></div>
             <div class="key-icon">
                 <img src="./assets/logo.png" alt="ALPHA">
             </div>
@@ -1027,4 +1119,4 @@
     window.onload = checkSecurity;
 </script>
 </body>
-                </html>
+</html>
